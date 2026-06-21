@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Razão">
+<meta name="theme-color" content="#1E2A22">
+<title>Razão — Controle Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EAEFE3;
+    --paper-line: #C7D4BC;
+    --ink: #1E2A22;
+    --ink-muted: #5B6B5E;
+    --green: #2F6F4E;
+    --red: #9B3B3B;
+    --amber: #B07A22;
+    --card: #F6F8F1;
+    --border: #C7D4BC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { max-width: 480px; margin: 0 auto; padding: 28px 18px 40px; }
+  input, select, button { font-family: inherit; }
+  input:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+  ::placeholder { color: #97A48E; }
+
+  .masthead { text-align: center; margin-bottom: 22px; }
+  .masthead-title { font-family: 'Lora', serif; font-weight: 700; font-size: 26px; letter-spacing: 0.18em; color: var(--ink); }
+  .rule-thick { height: 3px; background: var(--ink); margin-top: 8px; }
+  .rule-thin { height: 1px; background: var(--ink); margin-top: 3px; }
+  .month-label { font-size: 12px; letter-spacing: 0.12em; color: var(--ink-muted); margin-top: 10px; text-transform: uppercase; }
+
+  .balance-block { text-align: center; margin-bottom: 20px; }
+  .balance-caption { font-size: 11px; letter-spacing: 0.15em; color: var(--ink-muted); text-transform: uppercase; margin-bottom: 4px; }
+  .balance-value { font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; }
+  .balance-sub { display: flex; justify-content: center; gap: 18px; margin-top: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--ink-muted); }
+
+  .budget-card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 18px; margin-bottom: 22px; position: relative; }
+  .stamp { position: absolute; top: -18px; right: 14px; width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transform: rotate(-9deg); background: rgba(246,248,241,0.92); }
+  .stamp-label { font-family: 'Lora', serif; font-weight: 700; font-size: 12.5px; letter-spacing: 0.06em; line-height: 1.15; text-align: center; }
+  .budget-label { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-muted); text-transform: uppercase; margin-bottom: 6px; }
+  .limit-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; max-width: 68%; }
+  .limit-value { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 600; }
+  .edit-link { font-size: 11.5px; color: var(--ink-muted); background: none; border: none; text-decoration: underline; cursor: pointer; padding: 0; }
+  .limit-edit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; max-width: 68%; }
+  .limit-input { font-family: 'JetBrains Mono', monospace; font-size: 15px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 3px; width: 100px; background: #fff; }
+  .btn-dark-sm { font-size: 12px; background: var(--ink); color: var(--paper); border: none; border-radius: 3px; padding: 7px 10px; cursor: pointer; }
+  .spent-row { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 8px; max-width: 75%; }
+  .spent-row strong { color: var(--ink); font-family: 'JetBrains Mono', monospace; }
+  .progress-track { height: 10px; background: #DDE5D3; border-radius: 5px; overflow: hidden; max-width: 75%; }
+  .progress-fill { height: 100%; transition: width 0.3s ease; }
+  .alert-line { margin-top: 12px; font-size: 12.5px; font-weight: 600; }
+
+  .btn-full-dark { width: 100%; padding: 13px; margin-bottom: 22px; background: var(--ink); color: var(--paper); border: none; border-radius: 4px; font-weight: 600; font-size: 14px; letter-spacing: 0.03em; cursor: pointer; }
+
+  .form-panel { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 18px; margin-bottom: 22px; }
+  .type-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .type-btn { flex: 1; padding: 9px; border-radius: 3px; font-weight: 600; font-size: 13px; cursor: pointer; background: #fff; border: 1px solid var(--border); color: var(--ink); }
+  .type-btn.active-income { background: var(--green); border-color: var(--green); color: #fff; }
+  .type-btn.active-expense { background: var(--red); border-color: var(--red); color: #fff; }
+  .field-label { display: block; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .field-input { width: 100%; font-size: 14px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 3px; margin-bottom: 12px; background: #fff; }
+  .field-input.mono { font-family: 'JetBrains Mono', monospace; font-size: 16px; }
+  .field-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .field-half { flex: 1; }
+  .form-error { font-size: 12px; color: var(--red); margin-bottom: 10px; }
+  .form-actions { display: flex; gap: 8px; }
+  .btn-submit { flex: 1; padding: 11px; background: var(--ink); color: var(--paper); border: none; border-radius: 3px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .btn-cancel { padding: 11px 16px; background: none; border: 1px solid var(--border); border-radius: 3px; color: var(--ink-muted); font-size: 13.5px; cursor: pointer; }
+
+  .section-label { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-muted); text-transform: uppercase; margin-bottom: 10px; }
+  .empty-state { text-align: center; padding: 30px 10px; color: var(--ink-muted); font-size: 13.5px; border: 1px dashed var(--border); border-radius: 4px; }
+  .tx-row { display: flex; align-items: center; gap: 10px; padding: 13px 4px; border-bottom: 1px solid var(--paper-line); }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); width: 48px; flex-shrink: 0; }
+  .tx-mid { flex: 1; min-width: 0; }
+  .tx-desc { font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx-cat { font-size: 11px; color: var(--ink-muted); }
+  .tx-amount { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 600; flex-shrink: 0; }
+  .tx-delete { background: none; border: none; color: var(--ink-muted); font-size: 16px; cursor: pointer; padding: 0 0 0 4px; line-height: 1; flex-shrink: 0; }
+
+  .footer-note { text-align: center; font-size: 11px; color: var(--ink-muted); margin-top: 24px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var STORAGE_KEY = 'razao-finance-data';
+  var CATEGORIES = ['Salário', 'Freelance', 'Investimentos', 'Alimentação', 'Transporte', 'Moradia', 'Lazer', 'Saúde', 'Educação', 'Outros'];
+
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  var state = {
+    transactions: [],
+    monthlyLimit: 2000,
+    showForm: false,
+    editingLimit: false,
+    limitDraft: '2000',
+    formError: '',
+    form: { type: 'expense', amount: '', description: '', category: CATEGORIES[3], date: todayISO() }
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatCurrency(value) {
+    return (value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function formatDateShort(dateStr) {
+    var d = new Date(dateStr + 'T00:00:00');
+    var day = String(d.getDate()).padStart(2, '0');
+    var month = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
+    return day + ' ' + month;
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+        var lim = typeof data.monthlyLimit === 'number' ? data.monthlyLimit : 2000;
+        state.monthlyLimit = lim;
+        state.limitDraft = String(lim);
+      }
+    } catch (e) {
+      // sem dados salvos ainda, ou armazenamento indisponível neste contexto
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        transactions: state.transactions,
+        monthlyLimit: state.monthlyLimit
+      }));
+    } catch (e) {
+      // armazenamento indisponível neste navegador/contexto
+    }
+  }
+
+  function handleAdd() {
+    var amount = parseFloat(String(state.form.amount).replace(',', '.'));
+    if (!state.form.description.trim()) {
+      state.formError = 'Preencha uma descrição.';
+      render();
+      return;
+    }
+    if (!amount || amount <= 0) {
+      state.formError = 'Informe um valor maior que zero.';
+      render();
+      return;
+    }
+    state.formError = '';
+    var newTx = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      type: state.form.type,
+      amount: amount,
+      description: state.form.description.trim(),
+      category: state.form.category,
+      date: state.form.date
+    };
+    state.transactions.unshift(newTx);
+    state.form.amount = '';
+    state.form.description = '';
+    state.showForm = false;
+    saveState();
+    render();
+  }
+
+  function handleDelete(id) {
+    state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
+    saveState();
+    render();
+  }
+
+  function handleSaveLimit() {
+    var val = parseFloat(String(state.limitDraft).replace(',', '.'));
+    if (!isNaN(val) && val >= 0) state.monthlyLimit = val;
+    state.editingLimit = false;
+    saveState();
+    render();
+  }
+
+  function render() {
+    var transactions = state.transactions;
+    var totalIncome = transactions.filter(function (t) { return t.type === 'income'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+    var totalExpense = transactions.filter(function (t) { return t.type === 'expense'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+    var balance = totalIncome - totalExpense;
+
+    var now = new Date();
+    var currentMonthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var monthExpense = transactions
+      .filter(function (t) { return t.type === 'expense' && t.date && t.date.indexOf(currentMonthKey) === 0; })
+      .reduce(function (s, t) { return s + t.amount; }, 0);
+    var percentUsed = state.monthlyLimit > 0 ? (monthExpense / state.monthlyLimit) * 100 : 0;
+
+    var status = { label: 'EM DIA', color: 'var(--green)' };
+    if (percentUsed >= 100) status = { label: 'ESTOURADO', color: 'var(--red)' };
+    else if (percentUsed >= 80) status = { label: 'ATENÇÃO', color: 'var(--amber)' };
+
+    var monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+    var sortedTx = transactions.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+
+    var html = '';
+    html += '<header class="masthead">';
+    html += '<div class="masthead-title">RAZÃO</div>';
+    html += '<div class="rule-thick"></div><div class="rule-thin"></div>';
+    html += '<div class="month-label">' + escapeHtml(monthName) + '</div>';
+    html += '</header>';
+
+    html += '<div class="balance-block">';
+    html += '<div class="balance-caption">Saldo</div>';
+    html += '<div class="balance-value" style="color:' + (balance >= 0 ? 'var(--green)' : 'var(--red)') + '">' + formatCurrency(balance) + '</div>';
+    html += '<div class="balance-sub"><span>+ ' + formatCurrency(totalIncome) + '</span><span>\u2212 ' + formatCurrency(totalExpense) + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="budget-card">';
+    html += '<div class="stamp" style="border:3px double ' + status.color + '"><div class="stamp-label" style="color:' + status.color + '">' + status.label + '</div></div>';
+    html += '<div class="budget-label">Limite mensal</div>';
+
+    if (state.editingLimit) {
+      html += '<div class="limit-edit-row">';
+      html += '<input id="limit-input" class="limit-input" type="text" inputmode="decimal" value="' + escapeHtml(state.limitDraft) + '">';
+      html += '<button id="save-limit-btn" class="btn-dark-sm">Salvar</button>';
+      html += '</div>';
+    } else {
+      html += '<div class="limit-row">';
+      html += '<span class="limit-value">' + formatCurrency(state.monthlyLimit) + '</span>';
+      html += '<button id="edit-limit-btn" class="edit-link">editar</button>';
+      html += '</div>';
+    }
+
+    html += '<div class="spent-row">Gasto este mês: <strong>' + formatCurrency(monthExpense) + '</strong></div>';
+    html += '<div class="progress-track"><div class="progress-fill" style="width:' + Math.min(percentUsed, 100).toFixed(1) + '%; background:' + status.color + '"></div></div>';
+
+    if (percentUsed >= 80) {
+      var msg = percentUsed >= 100
+        ? 'Limite ultrapassado em ' + formatCurrency(monthExpense - state.monthlyLimit) + '.'
+        : 'Faltam ' + formatCurrency(state.monthlyLimit - monthExpense) + ' para o limite.';
+      html += '<div class="alert-line" style="color:' + status.color + '">' + msg + '</div>';
+    }
+    html += '</div>';
+
+    if (!state.showForm) {
+      html += '<button id="open-form-btn" class="btn-full-dark">+ Novo lançamento</button>';
+    } else {
+      html += '<div class="form-panel">';
+      html += '<div class="type-row">';
+      html += '<button id="type-income-btn" class="type-btn' + (state.form.type === 'income' ? ' active-income' : '') + '">Entrada</button>';
+      html += '<button id="type-expense-btn" class="type-btn' + (state.form.type === 'expense' ? ' active-expense' : '') + '">Saída</button>';
+      html += '</div>';
+
+      html += '<label class="field-label">Valor</label>';
+      html += '<input id="amount-input" class="field-input mono" type="text" inputmode="decimal" placeholder="0,00" value="' + escapeHtml(state.form.amount) + '">';
+
+      html += '<label class="field-label">Descrição</label>';
+      html += '<input id="desc-input" class="field-input" type="text" placeholder="Ex: Mercado, Salário..." value="' + escapeHtml(state.form.description) + '">';
+
+      html += '<div class="field-row">';
+      html += '<div class="field-half"><label class="field-label">Categoria</label><select id="category-select" class="field-input" style="margin-bottom:0">';
+      CATEGORIES.forEach(function (c) {
+        html += '<option value="' + escapeHtml(c) + '"' + (state.form.category === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+      });
+      html += '</select></div>';
+      html += '<div class="field-half"><label class="field-label">Data</label><input id="date-input" class="field-input" style="margin-bottom:0" type="date" value="' + escapeHtml(state.form.date) + '"></div>';
+      html += '</div>';
+
+      if (state.formError) {
+        html += '<div class="form-error">' + escapeHtml(state.formError) + '</div>';
+      }
+
+      html += '<div class="form-actions">';
+      html += '<button id="submit-btn" class="btn-submit">Lançar</button>';
+      html += '<button id="cancel-btn" class="btn-cancel">Cancelar</button>';
+      html += '</div>';
+      html += '</div>';
+    }
+
+    html += '<div class="section-label">Lançamentos</div>';
+    if (sortedTx.length === 0) {
+      html += '<div class="empty-state">Nenhum lançamento ainda.<br>Toque em "+ Novo lançamento" para começar.</div>';
+    } else {
+      html += '<div>';
+      sortedTx.forEach(function (t) {
+        var color = t.type === 'income' ? 'var(--green)' : 'var(--red)';
+        var sign = t.type === 'income' ? '+' : '\u2212';
+        html += '<div class="tx-row">';
+        html += '<div class="tx-date">' + formatDateShort(t.date) + '</div>';
+        html += '<div class="tx-mid"><div class="tx-desc">' + escapeHtml(t.description) + '</div><div class="tx-cat">' + escapeHtml(t.category) + '</div></div>';
+        html += '<div class="tx-amount" style="color:' + color + '">' + sign + ' ' + formatCurrency(t.amount) + '</div>';
+        html += '<button class="tx-delete" data-id="' + escapeHtml(t.id) + '" aria-label="Remover lançamento">\u00d7</button>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div class="footer-note">Lançamentos salvos automaticamente neste navegador.</div>';
+
+    document.getElementById('app').innerHTML = html;
+    bindEvents();
+  }
+
+  function bindEvents() {
+    var openFormBtn = document.getElementById('open-form-btn');
+    if (openFormBtn) openFormBtn.addEventListener('click', function () { state.showForm = true; state.formError = ''; render(); });
+
+    var editLimitBtn = document.getElementById('edit-limit-btn');
+    if (editLimitBtn) editLimitBtn.addEventListener('click', function () { state.limitDraft = String(state.monthlyLimit); state.editingLimit = true; render(); });
+
+    var limitInput = document.getElementById('limit-input');
+    if (limitInput) limitInput.addEventListener('input', function (e) { state.limitDraft = e.target.value; });
+
+    var saveLimitBtn = document.getElementById('save-limit-btn');
+    if (saveLimitBtn) saveLimitBtn.addEventListener('click', handleSaveLimit);
+
+    var typeIncomeBtn = document.getElementById('type-income-btn');
+    if (typeIncomeBtn) typeIncomeBtn.addEventListener('click', function () { state.form.type = 'income'; render(); });
+
+    var typeExpenseBtn = document.getElementById('type-expense-btn');
+    if (typeExpenseBtn) typeExpenseBtn.addEventListener('click', function () { state.form.type = 'expense'; render(); });
+
+    var amountInput = document.getElementById('amount-input');
+    if (amountInput) amountInput.addEventListener('input', function (e) { state.form.amount = e.target.value; });
+
+    var descInput = document.getElementById('desc-input');
+    if (descInput) descInput.addEventListener('input', function (e) { state.form.description = e.target.value; });
+
+    var categorySelect = document.getElementById('category-select');
+    if (categorySelect) categorySelect.addEventListener('change', function (e) { state.form.category = e.target.value; });
+
+    var dateInput = document.getElementById('date-input');
+    if (dateInput) dateInput.addEventListener('change', function (e) { state.form.date = e.target.value; });
+
+    var submitBtn = document.getElementById('submit-btn');
+    if (submitBtn) submitBtn.addEventListener('click', handleAdd);
+
+    var cancelBtn = document.getElementById('cancel-btn');
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { state.showForm = false; state.formError = ''; render(); });
+
+    var deleteBtns = document.querySelectorAll('.tx-delete');
+    for (var i = 0; i < deleteBtns.length; i++) {
+      deleteBtns[i].addEventListener('click', function (e) {
+        handleDelete(e.currentTarget.getAttribute('data-id'));
+      });
+    }
+  }
+
+  loadState();
+  render();
+})();
+</script>
+</body>
+</html>
